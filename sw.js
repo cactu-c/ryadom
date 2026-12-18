@@ -1,4 +1,4 @@
-const V='ryadom-1',A='ryadom-audio-1';
+const V='ryadom-2',A='ryadom-audio-1';
 const CORE=['./','index.html','css/app.css','css/fonts.css','js/app.js','js/core.js','js/lesson.js','js/cloud.js','data/course.json','data/audio.json','icons/icon.svg','manifest.webmanifest',...['onest','literata'].flatMap(f=>['cyrillic','latin','latin-ext'].map(s=>`fonts/${f}-${s}.woff2`))];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ryadom-')&&x!==V&&x!==A).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

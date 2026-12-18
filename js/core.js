@@ -86,7 +86,7 @@ const pack=p=>packs[p]??=fetch(`audio/${p}.bin`).then(r=>{if(!r.ok)throw 0;retur
 export const preload=p=>IDX[p]&&pack(p).catch(()=>{});
 // déverrouille le lecteur sur iPhone au premier geste
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-addEventListener('pointerdown',()=>{if(!el.src){el.src=SIL;el.play().catch(()=>{})}},{once:true,capture:true});
+const unlock=()=>{if(!el.src){el.src=SIL;el.play().catch(()=>{})}};for(const e of ['touchend','click'])addEventListener(e,unlock,{once:true,capture:true});
 export function stop(){token++;el.pause();try{speechSynthesis.cancel()}catch{}document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))}
 function tts(text,rate){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(bare(text));u.lang='ru-RU';u.rate=.9*rate;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ru'));if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,9000)}catch{r()}})}
 // id = "paquet/clé" ; text = secours par la voix du navigateur
@@ -96,7 +96,7 @@ export async function say(id,text,{slow,btn}={}){
     const buf=await pack(p);if(my!==token)return;
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([buf.slice(r[0],r[0]+r[1])],{type:'audio/mp4'}));
     el.src=url;el.playbackRate=el.defaultPlaybackRate=rate;el.preservesPitch=true;
-    await new Promise((ok,ko)=>{el.onended=ok;el.onpause=ok;el.onerror=ko;el.play().catch(e=>e?.name==='NotAllowedError'||e?.name==='AbortError'?ok():ko(e))});
+    await new Promise((ok,ko)=>{el.onended=ok;el.onpause=()=>el.paused&&ok();el.onerror=ko;el.play().catch(e=>e?.name==='NotAllowedError'||e?.name==='AbortError'?ok():ko(e))});
   }catch{if(my===token&&text)await tts(text,rate)}
   btn?.classList.remove('playing');
 }
